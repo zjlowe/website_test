@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hack Rangers - Encrypted Chat</title>
+    <style>
+        /* ============================================
+           MINIMALISTIC SECRET ORGANIZATION THEME
+           Clean, professional, no fancy effects
+           ============================================ */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;  /* Monospace = computer/technical feel */
+            background: #0d0d0d;  /* Very dark background for neon contrast */
+            color: #e0e0e0;  /* Light gray text for readability */
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ============================================
+           MAIN CONTAINER - Centered content
+           ============================================ */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ============================================
+           HEADER - Simple, professional title
+           ============================================ */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #00ff41;  /* Neon green divider line */
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #00ff41;  /* Neon green like Matrix */
+            letter-spacing: 3px;  /* Spaced for importance */
+            margin-bottom: 10px;
+            font-weight: normal;  /* Not bold - more refined */
+        }
+
+        /* Classification banner - subtle styling with neon accent */
+        .classified-banner {
+            background: #0a0a0a;  /* Very dark background */
+            border: 1px solid #00ff41;  /* Neon green border */
+            display: inline-block;
+            padding: 8px 20px;
+            color: #00ff41;  /* Neon green text */
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* ============================================
+           CHAT GRID - 3 column layout
+           ============================================ */
+        .chat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;  /* Three equal columns */
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Stack on smaller screens */
+        @media (max-width: 1200px) {
+            .chat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ============================================
+           TERMINAL WINDOWS - Clean box design
+           ============================================ */
+        .terminal {
+            background: #242424;  /* Slightly lighter than body */
+            border: 1px solid #333;  /* Subtle border */
+        }
+
+        /* Each terminal has a different accent color (neon green) */
+        .terminal-alpha {
+            border-left: 3px solid #00ff41;  /* Neon green accent */
+        }
+
+        .terminal-omega {
+            border-left: 3px solid #00ff41;  /* Neon green accent */
+        }
+
+        .terminal-intercept {
+            border-left: 3px solid #00ff41;  /* Neon green accent */
+        }
+
+        /* ============================================
+           TERMINAL HEADER - Agent identification
+           ============================================ */
+        .terminal-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+            background: #2a2a2a;
+        }
+
+        .agent-info h2 {
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+            color: #00ff41;  /* Neon green agent names */
+            font-weight: normal;
+        }
+
+        /* Small ID and status text */
+        .agent-status {
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #006622;  /* Darker green for muted text */
+        }
+
+        /* ============================================
+           MESSAGE DISPLAY AREA
+           ============================================ */
+        .messages {
+            height: 320px;
+            overflow-y: auto;  /* Scrollable if many messages */
+            padding: 20px;
+            background: #1e1e1e;
+        }
+
+        /* Scrollbar styling for clean look */
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #404040;
+        }
+
+        /* Individual message bubble */
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            background: #2a2a2a;
+            border-left: 2px solid #00ff41;  /* Neon green accent */
+        }
+
+        /* Message timestamp header */
+        .message-header {
+            font-size: 10px;
+            margin-bottom: 6px;
+            color: #00ff41;  /* Neon green */
+            letter-spacing: 1px;
+        }
+
+        /* The decrypted message text */
+        .message-text {
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #e0e0e0;
+            line-height: 1.4;
+        }
+
+        /* Encrypted cipher shown below */
+        .message-cipher {
+            font-size: 10px;
+            padding-top: 6px;
+            border-top: 1px solid #333;
+            color: #555;  /* Very muted */
+        }
+
+        /* Empty state when no messages */
+        .empty-state {
+            text-align: center;
+            padding: 100px 20px;
+            color: #444;  /* Very faded */
+            font-size: 11px;
+            letter-spacing: 2px;
+        }
+
+        /* ============================================
+           INTERCEPT MONITOR MESSAGES
+           ============================================ */
+        .intercept-message {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #2a2a2a;
+            border-left: 2px solid #00ff41;  /* Neon green accent */
+        }
+
+        /* Header showing route */
+        .intercept-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 10px;
+            color: #00ff41;  /* Neon green */
+        }
+
+        /* Encrypted text display */
+        .intercept-cipher {
+            background: #1e1e1e;
+            padding: 8px;
+            color: #00ff41;  /* Neon green encrypted text */
+            font-size: 12px;
+            word-break: break-all;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================
+           INPUT AREA - Where users type
+           ============================================ */
+        .input-area {
+            padding: 15px 20px;
+            border-top: 1px solid #333;
+            background: #2a2a2a;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Text input field */
+        input {
+            flex: 1;
+            background: #1e1e1e;
+            border: 1px solid #404040;
+            padding: 10px 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #e0e0e0;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00ff41;  /* Neon green on focus */
+        }
+
+        input::placeholder {
+            color: #555;
+        }
+
+        /* Send button - minimal design with neon accent */
+        button {
+            background: #1a1a1a;
+            border: 1px solid #00ff41;  /* Neon green border */
+            padding: 10px 16px;
+            color: #00ff41;  /* Neon green text */
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: #003311;  /* Dark green on hover */
+        }
+
+        /* ============================================
+           PROTOCOL INFO BOX
+           ============================================ */
+        .protocol-info {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            padding: 12px;
+            font-size: 10px;
+            color: #888;
+            line-height: 1.6;
+        }
+
+        .protocol-title {
+            color: #00ff41;  /* Neon green */
+            font-weight: bold;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        /* ============================================
+           FOOTER STATUS BAR
+           ============================================ */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .status-bar {
+            background: #0a0a0a;
+            border: 1px solid #00ff41;  /* Neon green border */
+            display: inline-block;
+            padding: 10px 30px;
+            color: #00ff41;  /* Neon green text */
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Main Header -->
+        <div class="header">
+            <h1>O.H.M.I.E.S. Secure Transmission Network v1.0</h1>
+            <div class="classified-banner">
+                CLASSIFIED • CLEARANCE LEVEL OMEGA REQUIRED • CLASSIFIED
+            </div>
+        </div>
+
+        <div class="chat-grid">
+            <!-- ============================================
+                 AGENT ALPHA TERMINAL
+                 ============================================ -->
+            <div class="terminal terminal-alpha">
+                <div class="terminal-header">
+                    <div class="agent-info">
+                        <h2>RANGER 1</h2>
+                        <div class="agent-status"></div>
+                    </div>
+                </div>
+                <div class="messages" id="alphaMessages">
+                    <div class="empty-state">
+                        AWAITING TRANSMISSION
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" id="alphaInput" placeholder="Enter secure message..." />
+                        <button onclick="sendMessage('alpha')">SEND</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 SIGNAL INTERCEPT MONITOR
+                 ============================================ -->
+            <div class="terminal terminal-intercept">
+                <div class="terminal-header">
+                    <div class="agent-info">
+                        <h2>SIGNAL INTERCEPT</h2>
+                        <div class="agent-status">ENCRYPTED TRANSMISSION LOG</div>
+                    </div>
+                </div>
+                <div class="messages" id="interceptMessages">
+                    <div class="empty-state">
+                        NO SIGNALS DETECTED
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="protocol-info">
+                        <div class="protocol-title">CIPHER PROTOCOL</div>
+                        <div>Letters: Shift +6 (A→G, B→H)</div>
+                        <div>Numbers: E(n) = n×6+3 (0→3, 1→9)</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================
+                 AGENT OMEGA TERMINAL
+                 ============================================ -->
+            <div class="terminal terminal-omega">
+                <div class="terminal-header">
+                    <div class="agent-info">
+                        <h2>RANGER 2</h2>
+                        <div class="agent-status"></div>
+                    </div>
+                </div>
+                <div class="messages" id="omegaMessages">
+                    <div class="empty-state">
+                        AWAITING TRANSMISSION
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" id="omegaInput" placeholder="Enter secure message..." />
+                        <button onclick="sendMessage('omega')">SEND</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Status Bar -->
+        <div class="footer">
+            <div class="status-bar">
+                NCAT HACK-A-THON 2025
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================
+           JAVASCRIPT - ENCRYPTION & MESSAGE HANDLING
+           ============================================ */
+        
+        // Store all messages
+        const messages = [];
+
+        /**
+         * ENCRYPT - Shift-6 cipher
+         */
+        function encrypt(text) {
+            let result = '';
+            let i = 0;
+            
+            while (i < text.length) {
+                const char = text[i];
+                
+                if (/[a-zA-Z]/.test(char)) {
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const shifted = ((char.charCodeAt(0) - base + 6) % 26) + base;
+                    result += String.fromCharCode(shifted);
+                    i++;
+                } else if (/[0-9]/.test(char)) {
+                    let numStr = '';
+                    while (i < text.length && /[0-9]/.test(text[i])) {
+                        numStr += text[i];
+                        i++;
+                    }
+                    const num = parseInt(numStr);
+                    const encrypted = (num * 6) + 3;
+                    result += encrypted.toString();
+                } else {
+                    result += char;
+                    i++;
+                }
+            }
+            
+            return result;
+        }
+
+        /**
+         * DECRYPT - Reverse Shift-6 cipher
+         */
+        function decrypt(text) {
+            let result = '';
+            let i = 0;
+            
+            while (i < text.length) {
+                const char = text[i];
+                
+                if (/[a-zA-Z]/.test(char)) {
+                    const isUpper = char === char.toUpperCase();
+                    const base = isUpper ? 65 : 97;
+                    const shifted = ((char.charCodeAt(0) - base - 6 + 26) % 26) + base;
+                    result += String.fromCharCode(shifted);
+                    i++;
+                } else if (/[0-9]/.test(char)) {
+                    let numStr = '';
+                    while (i < text.length && /[0-9]/.test(text[i])) {
+                        numStr += text[i];
+                        i++;
+                    }
+                    const encrypted = parseInt(numStr);
+                    const decrypted = Math.floor((encrypted - 3) / 6);
+                    result += decrypted.toString();
+                } else {
+                    result += char;
+                    i++;
+                }
+            }
+            
+            return result;
+        }
+
+        /**
+         * SEND MESSAGE - Encrypt and store
+         */
+        function sendMessage(sender) {
+            const input = document.getElementById(sender + 'Input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            const encrypted = encrypt(message);
+            const timestamp = new Date().toLocaleTimeString();
+            const agentName = sender === 'alpha' ? 'RANGER 1' : 'RANGER 2';
+            
+            messages.push({
+                sender: sender,
+                agentName: agentName,
+                original: message,
+                encrypted: encrypted,
+                timestamp: timestamp
+            });
+
+            updateMessages();
+            input.value = '';
+        }
+
+        /**
+         * UPDATE MESSAGES - Refresh all displays
+         */
+        function updateMessages() {
+            // Agent Alpha sees messages FROM Omega
+            const alphaContainer = document.getElementById('alphaMessages');
+            const alphaMessages = messages.filter(m => m.sender === 'omega');
+            
+            if (alphaMessages.length === 0) {
+                alphaContainer.innerHTML = '<div class="empty-state">AWAITING TRANSMISSION</div>';
+            } else {
+                alphaContainer.innerHTML = alphaMessages.map(msg => `
+                    <div class="message">
+                        <div class="message-header">DECRYPTED • ${msg.timestamp}</div>
+                        <div class="message-text">${decrypt(msg.encrypted)}</div>
+                        <div class="message-cipher">CIPHER: ${msg.encrypted}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Agent Omega sees messages FROM Alpha
+            const omegaContainer = document.getElementById('omegaMessages');
+            const omegaMessages = messages.filter(m => m.sender === 'alpha');
+            
+            if (omegaMessages.length === 0) {
+                omegaContainer.innerHTML = '<div class="empty-state">AWAITING TRANSMISSION</div>';
+            } else {
+                omegaContainer.innerHTML = omegaMessages.map(msg => `
+                    <div class="message">
+                        <div class="message-header">DECRYPTED • ${msg.timestamp}</div>
+                        <div class="message-text">${decrypt(msg.encrypted)}</div>
+                        <div class="message-cipher">CIPHER: ${msg.encrypted}</div>
+                    </div>
+                `).join('');
+            }
+
+            // Intercept monitor sees ALL encrypted messages
+            const interceptContainer = document.getElementById('interceptMessages');
+            
+            if (messages.length === 0) {
+                interceptContainer.innerHTML = '<div class="empty-state">NO SIGNALS DETECTED</div>';
+            } else {
+                interceptContainer.innerHTML = messages.map(msg => {
+                    const target = msg.sender === 'alpha' ? 'RANGER 2' : 'RANGER 1';
+                    
+                    return `
+                        <div class="intercept-message">
+                            <div class="intercept-header">
+                                <span>${msg.agentName} → ${target}</span>
+                                <span>${msg.timestamp}</span>
+                            </div>
+                            <div class="intercept-cipher">${msg.encrypted}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Auto-scroll to bottom
+            alphaContainer.scrollTop = alphaContainer.scrollHeight;
+            omegaContainer.scrollTop = omegaContainer.scrollHeight;
+            interceptContainer.scrollTop = interceptContainer.scrollHeight;
+        }
+
+        // Enter key support
+        document.getElementById('alphaInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage('alpha');
+        });
+        
+        document.getElementById('omegaInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage('omega');
+        });
+    </script>
+</body>
+</html>
